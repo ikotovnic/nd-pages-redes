@@ -10,52 +10,8 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">К содержанию</a>
   <div class="site">
-    <header class="header">
-      <nav class="utility" aria-label="О компании">
-        <span>Санкт-Петербург</span>
-        <a href="https://n-gk.ru/bio-novoselie/">БИО Новоселье</a>
-        <a href="https://n-gk.ru/news-and-stocks/">Акции</a>
-        <a href="https://n-gk.ru/regats/">Регаты</a>
-        <a href="https://n-gk.ru/tenders/">Тендеры</a>
-        <a href="https://n-gk.ru/about/">О компании</a>
-        <a href="https://www.flickr.com/photos/138020469@N06/albums">Фото</a>
-        <a href="https://n-gk.ru/contacts/">Контакты</a>
-        <a href="https://n-gk.ru/irpan/">Амбассадоры</a>
-      </nav>
-      <div class="header-main">
-        <a class="brand" href="https://n-gk.ru/"><img src="assets/4b8b9.png" width="195" height="37" alt="Novoselie Development"></a>
-        <a class="button header-cta" href="https://n-gk.ru/projects/">Выбрать квартиру</a>
-        <nav class="primary" aria-label="Основная навигация">
-          <a href="https://n-gk.ru/finish/">Отделка</a>
-          <a href="https://n-gk.ru/virtual-tour/">Шоу-рум</a>
-          <a href="#main" aria-current="page">Локация</a>
-        </nav>
-        <div class="header-contact">
-          <a class="callback" href="https://n-gk.ru/contacts/">Заказать звонок</a>
-          <a class="phone" href="tel:+78123097777">+7 812 309-77-77</a>
-        </div>
-        <div class="header-actions">
-          <a class="icon-button" href="https://n-gk.ru/favorites/" aria-label="Избранное"><img src="assets/7f704.png" width="18" height="17" alt=""></a>
-          <button class="icon-button" type="button" data-open-search aria-label="Поиск"><img src="assets/7460f.png" width="17" height="17" alt=""></button>
-        </div>
-        <details class="mobile-menu">
-          <summary aria-label="Меню"><span></span><span></span></summary>
-          <nav aria-label="Мобильная навигация">
-            <a href="#main">Локация</a>
-            <a href="https://n-gk.ru/projects/">Выбрать квартиру</a>
-            <a href="https://n-gk.ru/finish/">Отделка</a>
-            <a href="https://n-gk.ru/virtual-tour/">Шоу-рум</a>
-            <a href="https://n-gk.ru/about/">О компании</a>
-            <a href="https://n-gk.ru/contacts/">Контакты</a>
-            <a href="tel:+78123097777">+7 812 309-77-77</a>
-          </nav>
-        </details>
-      </div>
-    </header>
-
-    <main id="main" tabindex="-1">
+    <main id="main">
       <section class="hero" aria-labelledby="hero-title" data-hero-parallax>
         <div class="hero-area"><span>Ленинградская область</span><span>Ломоносовский район</span></div>
         <h1 id="hero-title" class="hero-title"><span>Место, где</span><span>есть простор</span></h1>
@@ -132,8 +88,18 @@
 
       <section class="space-gallery" aria-labelledby="space-title" data-horizontal-gallery>
         <div class="space-content">
-          <div class="container"><h2 id="space-title">Больше пространства для жизни</h2></div>
-          <div class="space-window" tabindex="0" role="region" aria-label="Фотографии и особенности района">
+          <div class="container space-heading">
+            <h2 id="space-title">Больше пространства для жизни</h2>
+            <div class="space-controls" role="group" aria-label="Управление галереей" hidden>
+              <button type="button" data-gallery-step="-1" aria-label="Предыдущая карточка" aria-controls="space-cards">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+              </button>
+              <button type="button" data-gallery-step="1" aria-label="Следующая карточка" aria-controls="space-cards">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="space-window" id="space-cards" tabindex="0" role="region" aria-label="Фотографии и особенности района">
             <div class="space-track">
               <article class="space-pair">
                 <img src="assets/09b32.webp" alt="Двор жилого квартала" loading="lazy">
@@ -217,64 +183,6 @@
         </div>
       </section>
     </main>
-
-    <footer class="footer">
-      <div class="footer-main">
-        <nav aria-label="Жилые комплексы">
-          <h2>Проекты</h2>
-          <a href="https://n-gk.ru/projects/comfort-4/?complex=comfort-4">ЖК Уютный Новоселье, лот 4</a>
-          <a href="https://n-gk.ru/projects/comfort-5/?complex=comfort-5">ЖК Уютный Новоселье, лот 5</a>
-          <a href="https://n-gk.ru/projects/comfort-6/?complex=comfort-6">ЖК Уютный Новоселье, лот 6</a>
-          <a href="https://n-gk.ru/projects/comfort-7/?complex=comfort-7">ЖК Уютный Новоселье, лот 7</a>
-          <a href="https://n-gk.ru/projects/duet/?complex=duet">ЖК Дуэт Новоселье</a>
-          <a href="https://n-gk.ru/projects/jeta/?complex=jeta">ЖК Дзета Новоселье</a>
-        </nav>
-        <nav aria-label="Информация о компании">
-          <a href="https://n-gk.ru/about/">О компании</a>
-          <a href="https://n-gk.ru/news-and-stocks/">Пресс-релизы</a>
-          <a href="https://n-gk.ru/contacts/">Контакты</a>
-          <a href="https://n-gk.ru/tenders/">Тендеры</a>
-          <a href="https://n-gk.ru/commerce/">Коммерческие помещения</a>
-          <a href="https://n-gk.ru/flats/odnokomnatnye/">Однокомнатные</a>
-        </nav>
-        <nav aria-label="Каталог квартир">
-          <a href="https://n-gk.ru/flats/dvuhkomnatnye/">Двухкомнатные</a>
-          <a href="https://n-gk.ru/flats/studii/">Студии</a>
-          <a href="https://n-gk.ru/flats/kvartiry-v-lomonosovskom-rayone/">Квартиры в Ломоносовском</a>
-          <a href="https://n-gk.ru/flats/studii-v-lomonosovskom-rayone/">Студии в Ломоносовском</a>
-          <a href="https://n-gk.ru/flats/leningradskaya-oblast/">Квартиры в Ленинградской области</a>
-        </nav>
-        <nav aria-label="Социальные сети">
-          <a href="https://t.me/GK_NovoselieDevelopment">Telegram</a>
-          <a href="https://vk.com/novoselie_gk">Vkontakte</a>
-        </nav>
-        <section class="newsletter" aria-labelledby="newsletter-title">
-          <h2 id="newsletter-title">Подпишитесь на обновления по проектам</h2>
-          <form class="newsletter-form" data-newsletter>
-            <label class="sr-only" for="newsletter-email">Электронная почта</label>
-            <input id="newsletter-email" type="email" placeholder="Email" autocomplete="email" required>
-            <button class="button" type="submit">Подписаться</button>
-          </form>
-          <p class="newsletter-status" role="status" hidden>Подписка доступна <a href="https://n-gk.ru/about/location/#footer">на сайте Новоселья</a>.</p>
-          <p class="newsletter-legal">Нажимая кнопку «Подписаться» вы даёте своё согласие на <a href="https://n-gk.ru/terms-of-use/">обработку</a> персональных данных. С <a href="https://n-gk.ru/terms-of-use/">политикой</a> в отношении обработки персональных данных ознакомлен и согласен.</p>
-        </section>
-      </div>
-      <div class="footer-legal">
-        <p>Все права на публикуемые на сайте материалы принадлежат ГК NOVOSELIE DEVELOPMENT. Любая информация, представленная на данном сайте, носит исключительно информационный характер и ни при каких условиях не является публичной офертой, определяемой положениями статьи 437 ГК РФ.</p>
-        <p>Указанные на сайте цены не являются окончательными, застройщик может изменить в любое время указанные на сайте цены без какого-либо предварительного уведомления. Цена договора формируется индивидуально и определяется непосредственно при подписании договора с конкретным клиентом.</p>
-        <p>© NOVOSELIE DEVELOPMENT, 2026 <a href="https://ddq.ru/">DDQ</a></p>
-      </div>
-    </footer>
   </div>
-
-  <dialog class="search-dialog" aria-labelledby="search-title">
-    <div class="search-heading"><h2 id="search-title">Поиск по сайту</h2><form method="dialog"><button type="submit" aria-label="Закрыть поиск">×</button></form></div>
-    <form class="search-form" action="https://www.google.com/search" method="get">
-      <label class="sr-only" for="search-query">Поисковый запрос</label>
-      <input id="search-query" type="search" name="q" placeholder="Например, планировки" required>
-      <input type="hidden" name="as_sitesearch" value="n-gk.ru">
-      <button class="button" type="submit">Найти</button>
-    </form>
-  </dialog>
 </body>
 </html>

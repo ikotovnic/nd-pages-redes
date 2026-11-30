@@ -21,6 +21,8 @@ const gallery = document.querySelector('[data-horizontal-gallery]');
 const galleryWindow = gallery.querySelector('.space-window');
 const galleryTrack = gallery.querySelector('.space-track');
 const galleryCards = [...galleryTrack.querySelectorAll('.space-pair')];
+const galleryControls = gallery.querySelector('.space-controls');
+const galleryButtons = [...galleryControls.querySelectorAll('button')];
 const dailyLayers = [...document.querySelectorAll('[data-daily-float]')].map(element => ({
   element,
   amplitudes: element.dataset.dailyFloat.split(' ').map(Number),
@@ -62,10 +64,14 @@ function paintStories(range) {
 
 let galleryDistance = 0;
 let galleryFrame = 0;
+let galleryAutoPosition = null;
+let galleryTarget = null;
 function measureGallery() {
   galleryDistance = Math.max(0, galleryTrack.scrollWidth - galleryWindow.clientWidth);
   const linked = galleryDistance > 0 && !reducedMotion.matches;
   gallery.classList.toggle('scroll-linked', linked);
+  galleryControls.hidden = galleryDistance <= 1;
+  updateGalleryButtons();
   if (linked) scheduleParallax();
   scheduleGalleryCards();
 }
@@ -73,9 +79,35 @@ function paintGallery() {
   if (!galleryDistance || !gallery.classList.contains('scroll-linked')) return;
   const bounds = gallery.getBoundingClientRect();
   const progress = progressOf(bounds, innerHeight * 0.72, -bounds.height * 0.57);
-  const next = progress * galleryDistance;
-  if (Math.abs(galleryWindow.scrollLeft - next) > 0.75) galleryWindow.scrollLeft = next;
+  const automatic = progress * galleryDistance;
+  const previous = galleryAutoPosition;
+  galleryAutoPosition = automatic;
+  if (previous === null || Math.abs(automatic - previous) > 0.75) {
+    const current = galleryTarget ?? galleryWindow.scrollLeft;
+    galleryTarget = null;
+    galleryWindow.scrollLeft = previous === null ? automatic : current + automatic - previous;
+    updateGalleryButtons();
+  }
   scheduleGalleryCards();
+}
+function updateGalleryButtons() {
+  const position = galleryTarget ?? galleryWindow.scrollLeft;
+  galleryButtons[0].disabled = position <= 1;
+  galleryButtons[1].disabled = position >= galleryDistance - 1;
+}
+function stepGallery(direction) {
+  const width = galleryWindow.clientWidth;
+  const position = galleryTarget ?? galleryWindow.scrollLeft;
+  const targets = [...new Set(galleryCards.map(card => Math.max(0, Math.min(
+    galleryDistance, card.offsetLeft + card.offsetWidth / 2 - width / 2
+  ))))];
+  let nearest = 0;
+  for (let i = 1; i < targets.length; i++) {
+    if (Math.abs(targets[i] - position) < Math.abs(targets[nearest] - position)) nearest = i;
+  }
+  galleryTarget = targets[nearest + direction] ?? (direction > 0 ? galleryDistance : 0);
+  galleryWindow.scrollTo({ left: galleryTarget, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  updateGalleryButtons();
 }
 function paintGalleryCards() {
   galleryFrame = 0;
@@ -301,7 +333,13 @@ mobileFrames.addEventListener('change', () => {
 const galleryResize = new ResizeObserver(measureGallery);
 galleryResize.observe(galleryWindow);
 galleryResize.observe(galleryTrack);
-galleryWindow.addEventListener('scroll', scheduleGalleryCards, { passive: true });
+galleryWindow.addEventListener('scroll', () => {
+  if (galleryTarget !== null && Math.abs(galleryWindow.scrollLeft - galleryTarget) < 1) galleryTarget = null;
+  updateGalleryButtons();
+  scheduleGalleryCards();
+}, { passive: true });
+galleryWindow.addEventListener('pointerdown', () => { galleryTarget = null; }, { passive: true });
+galleryButtons.forEach(button => button.addEventListener('click', () => stepGallery(Number(button.dataset.galleryStep))));
 let wheelAttached = false;
 function syncWheel() {
   const shouldAttach = desktopPointer.matches && !reducedMotion.matches;
@@ -327,29 +365,3 @@ window.addEventListener('keydown', event => {
 });
 window.addEventListener('pointerdown', resumeNativeScroll, { passive: true });
 window.addEventListener('hashchange', resumeNativeScroll);
-
-const menu = document.querySelector('.mobile-menu');
-document.addEventListener('click', event => {
-  if (menu.open && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false;
-});
-menu.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.open) {
-    menu.open = false;
-    menu.querySelector('summary').focus();
-  }
-});
-
-const search = document.querySelector('.search-dialog');
-document.querySelector('[data-open-search]').addEventListener('click', () => {
-  search.showModal();
-  search.querySelector('input[type="search"]').focus();
-});
-search.addEventListener('click', event => {
-  if (event.target === search) search.close();
-});
-
-const newsletter = document.querySelector('[data-newsletter]');
-newsletter.addEventListener('submit', event => {
-  event.preventDefault();
-  document.querySelector('.newsletter-status').hidden = false;
-});
