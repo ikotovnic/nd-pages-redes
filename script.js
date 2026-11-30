@@ -20,6 +20,7 @@ const mobileFrames = matchMedia('(max-width: 680px)');
 const gallery = document.querySelector('[data-horizontal-gallery]');
 const galleryWindow = gallery.querySelector('.space-window');
 const galleryTrack = gallery.querySelector('.space-track');
+const galleryCards = [...galleryTrack.querySelectorAll('.space-pair')];
 const dailyLayers = [...document.querySelectorAll('[data-daily-float]')].map(element => ({
   element,
   amplitudes: element.dataset.dailyFloat.split(' ').map(Number),
@@ -60,11 +61,13 @@ function paintStories(range) {
 }
 
 let galleryDistance = 0;
+let galleryFrame = 0;
 function measureGallery() {
   galleryDistance = Math.max(0, galleryTrack.scrollWidth - galleryWindow.clientWidth);
   const linked = galleryDistance > 0 && !reducedMotion.matches;
   gallery.classList.toggle('scroll-linked', linked);
   if (linked) scheduleParallax();
+  scheduleGalleryCards();
 }
 function paintGallery() {
   if (!galleryDistance || !gallery.classList.contains('scroll-linked')) return;
@@ -72,6 +75,33 @@ function paintGallery() {
   const progress = progressOf(bounds, innerHeight * 0.72, -bounds.height * 0.57);
   const next = progress * galleryDistance;
   if (Math.abs(galleryWindow.scrollLeft - next) > 0.75) galleryWindow.scrollLeft = next;
+  scheduleGalleryCards();
+}
+function paintGalleryCards() {
+  galleryFrame = 0;
+  if (reducedMotion.matches) return;
+  const width = galleryWindow.clientWidth;
+  if (!width) return;
+  const compact = width <= 680 || !desktopPointer.matches;
+  const center = galleryWindow.scrollLeft + width / 2;
+  for (const card of galleryCards) {
+    const cardWidth = card.offsetWidth;
+    const distance = card.offsetLeft + cardWidth / 2 - center;
+    const direction = Math.sign(distance);
+    const edge = clamp01(Math.abs(distance) / (width / 2 + cardWidth * 0.2));
+    const focus = Math.exp(-2.6 * (Math.abs(distance) / cardWidth) ** 2);
+    const turn = direction * edge ** 0.7 * (compact ? 26 : 39);
+    const distortion = -direction * edge * (compact ? 2.7 : 4.6);
+    const scale = 1 + focus * (compact ? 0.16 : 0.24) - edge * 0.095;
+    card.style.setProperty('--card-turn', `${turn.toFixed(2)}deg`);
+    card.style.setProperty('--card-skew', `${distortion.toFixed(2)}deg`);
+    card.style.setProperty('--card-scale-x', (scale - edge * 0.075).toFixed(4));
+    card.style.setProperty('--card-scale-y', scale.toFixed(4));
+    card.style.setProperty('--card-order', String(Math.round((1 - edge) * 100)));
+  }
+}
+function scheduleGalleryCards() {
+  if (!galleryFrame && !reducedMotion.matches) galleryFrame = requestAnimationFrame(paintGalleryCards);
 }
 
 function paintDailyLayers(range) {
@@ -271,6 +301,7 @@ mobileFrames.addEventListener('change', () => {
 const galleryResize = new ResizeObserver(measureGallery);
 galleryResize.observe(galleryWindow);
 galleryResize.observe(galleryTrack);
+galleryWindow.addEventListener('scroll', scheduleGalleryCards, { passive: true });
 let wheelAttached = false;
 function syncWheel() {
   const shouldAttach = desktopPointer.matches && !reducedMotion.matches;
