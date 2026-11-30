@@ -1,0 +1,29 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-30T12:19:09.302Z",
+        "reason": "Codex: Inter is specified in the linked Figma design and the project design reference."
+      },
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-11-30T12:19:09.315Z",
+        "reason": "Codex: Montserrat is specified in the linked Figma hero and shared navigation."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-30T12:19:25.271Z",
+        "reason": "Codex: findings expose no individual value. Verified the flagged containers in Chromium at 320, 390 and 1600 px. Text is padded by clamp(), child wrapper gutters, or absolute offsets. The flagged sequence status borders are removed in the actual cascade."
+      }
+    ]
+  }
+}
