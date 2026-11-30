@@ -343,7 +343,8 @@ button { cursor: pointer; }
 .daily-content { min-width: 0; }
 .daily-access { position: relative; min-height: 450px; border-radius: var(--radius); overflow: hidden; align-self: start; }
 .daily-access > img { width: 100%; aspect-ratio: 593 / 770; object-fit: cover; }
-.daily-access figcaption { position: absolute; inset: auto 12px 12px; padding: 22px; background: #171a1b00; color: #fff; border-radius: 16px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.daily-access::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(transparent, #171a1ba6 32%, #171a1bc9); pointer-events: none; }
+.daily-access figcaption { position: absolute; inset: auto 12px 12px; z-index: 1; padding: 22px; background: #171a1b00; color: #fff; border-radius: 16px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 .daily-access figcaption p, .daily-parking p { color: inherit; }
 .daily-details { margin-top: clamp(24px, 5vw, 75px); display: grid; grid-template-columns: 1fr .94fr; gap: clamp(14px, 2vw, 32px); }
 .daily-detail-media { aspect-ratio: 592 / 795; min-width: 0; overflow: hidden; border-radius: var(--radius); }
