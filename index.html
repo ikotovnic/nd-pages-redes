@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f5f7">
   <title>Локация · Новоселье</title>
   <meta name="description" content="Новоселье. Дворы без машин, дома до 12 этажей и зелёные бульвары рядом с домом.">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=mobile-motion-7">
+  <script src="script.js?v=mobile-motion-8" defer></script>
 </head>
 <body>
   <div class="site">
@@ -40,6 +40,7 @@
         <div class="container courtyard-scene" data-reveal>
           <p class="yard-word yard-word-first accent" aria-hidden="true">Много</p>
           <p class="yard-word yard-word-last" aria-hidden="true">места</p>
+          <img class="yard-tree" src="assets/fe286.webp" alt="" loading="lazy">
           <figure class="yard-media" data-story-image data-parallax="courtyard">
             <img class="yard-base" src="assets/2625a.webp" width="1800" height="1200" alt="" loading="lazy">
             <img class="yard-detail" src="assets/5271e.webp" width="1800" height="1200" alt="">
@@ -56,7 +57,7 @@
         <div class="container density-scene" data-reveal>
           <h2 id="density-title" class="density-word" data-story-text><span class="accent">В 3 раза</span> ниже<br>плотность<br>застройки</h2>
           <figure class="density-image" data-story-image data-parallax="courtyard">
-            <img src="assets/2625a.webp" width="1800" height="1200" alt="Озеленение жилого квартала Новоселья" loading="lazy">
+            <img src="assets/dcabb.webp" width="1538" height="1023" alt="Озеленение жилого квартала Новоселья" loading="lazy">
           </figure>
           <div class="density-note" data-story-text>
             <h3>504 квартиры<br>в доме ЖК Уютный</h3>
@@ -70,7 +71,7 @@
           <div class="infra-visual sequence-scene">
             <picture class="sequence-poster">
               <source media="(max-width: 680px)" srcset="assets/nearhome/mobile/000.webp">
-              <img src="assets/nearhome/desktop/000.webp" width="1120" height="840" alt="Дети играют на площадке в Новоселье" loading="lazy">
+              <img src="assets/nearhome/desktop/000.webp" width="1120" height="840" alt="Дети играют на площадке в Новоселье" fetchpriority="low">
             </picture>
             <canvas class="sequence-canvas" width="1120" height="840" aria-hidden="true" hidden></canvas>
             <dl class="infra-stats">
@@ -89,7 +90,7 @@
       <section class="space-gallery" aria-labelledby="space-title" data-horizontal-gallery>
         <div class="space-content">
           <div class="container space-heading">
-            <h2 id="space-title">Больше пространства для жизни</h2>
+            <h2 id="space-title">Больше<br>пространства<br>для <span class="accent">жизни</span></h2>
             <div class="space-controls" role="group" aria-label="Управление галереей" hidden>
               <button type="button" data-gallery-step="-1" aria-label="Предыдущая карточка" aria-controls="space-cards">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
@@ -102,7 +103,7 @@
           <div class="space-window" id="space-cards" tabindex="0" role="region" aria-label="Фотографии и особенности района">
             <div class="space-track">
               <article class="space-pair">
-                <img src="assets/09b32.webp" alt="Двор жилого квартала" loading="lazy">
+                <img src="assets/33173.webp" alt="Двор жилого квартала" loading="lazy">
                 <div><h3>Цены ниже, чем в городе</h3><p>Дворы с дорожками, игровыми площадками и местами для отдыха.</p></div>
               </article>
               <article class="space-pair reverse">
@@ -115,7 +116,7 @@
               </article>
               <article class="space-pair reverse">
                 <div><h3>Петродворец и Пушкин</h3><p>В 20 минутах на автомобиле.</p></div>
-                <div class="space-detail-pair"><img src="assets/33173.webp" alt="Архитектурная деталь" loading="lazy"><img src="assets/1a409.webp" alt="Парк рядом с Новосельем" loading="lazy"></div>
+                <img src="assets/1a409.webp" alt="Парк рядом с Новосельем" loading="lazy">
               </article>
               <article class="space-pair">
                 <img src="assets/add3f.webp" alt="Дороги Новоселья" loading="lazy">
@@ -123,41 +124,73 @@
               </article>
               <article class="space-pair reverse">
                 <div><h3>Связь с Петербургом</h3><p>Уличная сеть квартала связана с выездами на КАД и ЗСД.</p></div>
-                <img src="assets/03aa4.webp" alt="Вечерний бульвар Новоселья" loading="lazy">
+                <img src="assets/add3f.webp" alt="Вечерняя улица Новоселья" loading="lazy">
               </article>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="daily-infra" aria-labelledby="daily-title">
-        <div class="container">
-          <div class="daily-grid">
-            <figure class="daily-access" data-reveal data-parallax="daily">
-              <img src="assets/532d8.webp" alt="Вход в парадную на уровне земли" loading="lazy">
-              <figcaption data-daily-float="0 12"><h3>Безбарьерная среда</h3><p>Входы в парадные — на уровне земли, без ступеней и пандусов.</p></figcaption>
+      <section class="education" aria-labelledby="education-title">
+        <div class="container education-feature" data-reveal>
+          <div class="education-panel">
+            <h2 id="education-title">Образование рядом с домом</h2>
+            <dl class="metrics">
+              <div><dt class="accent">160 <span>мест</span></dt><dd>первый детский сад</dd></div>
+              <div><dt class="accent">161 <span>место</span></dt><dd>второй детский сад</dd></div>
+              <div><dt class="accent">550 <span>мест</span></dt><dd>общеобразовательная школа</dd></div>
+            </dl>
+            <p>В ЖК «Уютный» предусмотрена собственная образовательная инфраструктура. Всё необходимое для обучения и развития детей — в пределах жилого квартала.</p>
+          </div>
+          <figure class="photo education-photo">
+            <img src="assets/9d273.webp" width="1600" height="864" alt="Панорама жилого квартала Новоселья" loading="lazy">
+          </figure>
+        </div>
+      </section>
+
+      <section class="courtyard-wide" aria-labelledby="courtyard-wide-title" data-courtyard-wide>
+        <div class="courtyard-wide-window">
+          <div class="courtyard-wide-stage">
+            <figure class="courtyard-wide-photo">
+              <img src="assets/27968.webp" width="1399" height="1124" alt="Благоустроенный двор ЖК Уютный" loading="lazy" data-wide-layer="-34 0">
+              <img class="courtyard-wide-next" src="assets/ef19a.webp" width="1536" height="1024" alt="" loading="lazy" data-wide-layer="52 0">
             </figure>
-            <div class="daily-content">
-              <h2 id="daily-title" class="accent" data-reveal data-daily-float="-26 -20">Инфраструктура для жизни</h2>
-              <div class="daily-details">
-                <figure class="daily-detail-media" data-reveal data-parallax="daily">
-                  <img src="assets/d807f.webp" alt="Кирпичный фасад и входная группа" loading="lazy">
-                </figure>
-                <div>
-                  <div class="daily-description" data-reveal data-daily-float="22 -27"><h3>Всё необходимое рядом</h3><p>На первых этажах предусмотрены помещения для магазинов, кафе и повседневных сервисов.</p></div>
-                  <div class="daily-parking" data-reveal data-daily-float="-13 37"><h3>Удобная парковка</h3><p>Парковочные места предусмотрены рядом с домами. Внутренние дворы остаются свободными от машин.</p></div>
-                </div>
+            <div class="courtyard-wide-copy">
+              <img class="wide-cutout wide-tree-left" src="assets/df234.webp" width="1156" height="1360" alt="" loading="lazy" data-wide-layer="-73 18">
+              <img class="wide-cutout wide-tree-right" src="assets/fe286.webp" width="1142" height="1377" alt="" loading="lazy" data-wide-layer="66 -22">
+              <h2 id="courtyard-wide-title"><strong>100 метров</strong><span>благоустроенного<br>двора</span></h2>
+              <img class="wide-cutout wide-greenery-left" src="assets/e9e05.webp" width="609" height="225" alt="" loading="lazy" data-wide-layer="-37 -13">
+              <img class="wide-cutout wide-swing" src="assets/56b7b.webp" width="1600" height="818" alt="" loading="lazy" data-wide-layer="-111 30">
+              <div class="courtyard-wide-note">
+                <h3>Расстояние между фасадами – сто метров</h3>
+                <p>Здесь есть место для детских игр, спорта и спокойного отдыха среди зелени. Парковки вынесены за пределы двора</p>
               </div>
+              <img class="wide-cutout wide-greenery-right" src="assets/f1ab3.webp" width="304" height="198" alt="" loading="lazy" data-wide-layer="44 12">
+              <img class="wide-cutout wide-detail" src="assets/04a5b.webp" width="92" height="140" alt="" loading="lazy" data-wide-layer="-25 39">
             </div>
           </div>
-          <div class="education-panel" data-reveal data-daily-float="0 35">
-            <h3>Образование рядом с домом</h3>
-            <dl class="metrics">
-              <div><dt class="accent">160 мест</dt><dd>первый детский сад</dd></div>
-              <div><dt class="accent">161 место</dt><dd>второй детский сад</dd></div>
-              <div><dt class="accent">550 мест</dt><dd>общеобразовательная школа</dd></div>
-            </dl>
-            <p>В ЖК Уютный предусмотрена собственная образовательная инфраструктура. Всё необходимое для обучения и развития детей — в пределах жилого квартала.</p>
+        </div>
+      </section>
+
+      <section class="daily-infra" aria-label="Инфраструктура для жизни">
+        <div class="container">
+          <div class="daily-grid">
+            <div class="daily-content">
+              <div class="daily-description" data-reveal>
+                <h2>Всё необходимое рядом</h2>
+                <p>На первых этажах домов предусмотрены коммерческие помещения для размещения магазинов, кафе и сервисов повседневного спроса.</p>
+              </div>
+              <div class="daily-details">
+                <div class="daily-parking" data-reveal><h3>Удобная парковка</h3><p>Специальные парковки рядом с домами.</p></div>
+                <figure class="daily-detail-media" data-reveal>
+                  <img src="assets/d807f.webp" alt="Кирпичный фасад и входная группа" loading="lazy">
+                </figure>
+              </div>
+            </div>
+            <figure class="daily-access" data-reveal>
+              <img src="assets/532d8.webp" alt="Вход в парадную на уровне земли" loading="lazy">
+              <figcaption><h3>Безбарьерная среда</h3><p>Входы в парадные расположены на уровне земли — без ступеней и пандусов. Удобный доступ для родителей с колясками, велосипедистов и маломобильных жителей.</p></figcaption>
+            </figure>
           </div>
         </div>
       </section>

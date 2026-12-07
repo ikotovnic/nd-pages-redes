@@ -1,5 +1,6 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const desktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+const compactLayout = window.matchMedia('(max-width: 850px)');
 const revealElements = [...document.querySelectorAll('[data-reveal]')];
 const parallaxElements = [...document.querySelectorAll('[data-parallax]')];
 const hero = document.querySelector('[data-hero-parallax]');
@@ -23,14 +24,27 @@ const galleryTrack = gallery.querySelector('.space-track');
 const galleryCards = [...galleryTrack.querySelectorAll('.space-pair')];
 const galleryControls = gallery.querySelector('.space-controls');
 const galleryButtons = [...galleryControls.querySelectorAll('button')];
-const dailyLayers = [...document.querySelectorAll('[data-daily-float]')].map(element => ({
+const wideCourtyard = document.querySelector('[data-courtyard-wide]');
+const wideWindow = wideCourtyard.querySelector('.courtyard-wide-window');
+const wideStage = wideCourtyard.querySelector('.courtyard-wide-stage');
+const widePhoto = wideStage.querySelector('.courtyard-wide-photo');
+const wideCopy = wideStage.querySelector('.courtyard-wide-copy');
+const wideNextPhoto = wideCourtyard.querySelector('.courtyard-wide-next');
+const courtyardScrollHeightMultiplier = 0.75; // Number of viewport heights needed for the full horizontal travel.
+let wideShift = 0;
+const wideLayers = [...wideCourtyard.querySelectorAll('[data-wide-layer]')].map(element => ({
   element,
-  amplitudes: element.dataset.dailyFloat.split(' ').map(Number),
+  speed: element.dataset.wideLayer.split(' ').map(Number),
 }));
 
 const clamp01 = value => Math.max(0, Math.min(1, value));
 const progressOf = (bounds, start, end) => clamp01((start - bounds.top) / (start - end));
 const channel = (start, end, ratio) => Math.round(start + (end - start) * ratio);
+
+function watchMedia(query, listener) {
+  if (typeof query.addEventListener === 'function') query.addEventListener('change', listener);
+  else query.addListener(listener);
+}
 
 function paintHero(range) {
   const bounds = hero.getBoundingClientRect();
@@ -66,6 +80,7 @@ let galleryDistance = 0;
 let galleryFrame = 0;
 let galleryAutoPosition = null;
 let galleryTarget = null;
+const mobileGalleryAutoTravel = 0.25;
 function measureGallery() {
   galleryDistance = Math.max(0, galleryTrack.scrollWidth - galleryWindow.clientWidth);
   const linked = galleryDistance > 0 && !reducedMotion.matches;
@@ -77,9 +92,14 @@ function measureGallery() {
 }
 function paintGallery() {
   if (!galleryDistance || !gallery.classList.contains('scroll-linked')) return;
-  const bounds = gallery.getBoundingClientRect();
-  const progress = progressOf(bounds, innerHeight * 0.72, -bounds.height * 0.57);
-  const automatic = progress * galleryDistance;
+  const compact = compactLayout.matches;
+  const bounds = (compact ? galleryWindow : gallery).getBoundingClientRect();
+  const centered = (innerHeight - bounds.height) / 2;
+  const sweep = (innerHeight + bounds.height) * .45;
+  const progress = compact
+    ? progressOf(bounds, centered + sweep, centered - sweep)
+    : progressOf(bounds, innerHeight * .72, -bounds.height * .57);
+  const automatic = progress * galleryDistance * (compact ? mobileGalleryAutoTravel : 1);
   const previous = galleryAutoPosition;
   galleryAutoPosition = automatic;
   if (previous === null || Math.abs(automatic - previous) > 0.75) {
@@ -89,6 +109,38 @@ function paintGallery() {
     updateGalleryButtons();
   }
   scheduleGalleryCards();
+}
+function measureWideCourtyard() {
+  wideShift = Math.max(0, wideStage.offsetWidth - wideWindow.clientWidth);
+}
+
+function paintWideCourtyard() {
+  const bounds = wideCourtyard.getBoundingClientRect();
+  if (bounds.bottom <= 0 || bounds.top >= innerHeight) return;
+  const compact = compactLayout.matches;
+  const start = innerHeight * .15;
+  const verticalTravel = courtyardScrollHeightMultiplier * innerHeight;
+  const progress = compact
+    ? progressOf(wideCopy.getBoundingClientRect(), innerHeight * .9, innerHeight * .35)
+    : clamp01((start - bounds.top) / verticalTravel);
+  const travel = compact ? Math.min(96, wideWindow.clientWidth * .19) * (1 - progress) : -wideShift * progress;
+  const photoBounds = widePhoto.getBoundingClientRect();
+  const photoCenter = photoBounds.top + photoBounds.height / 2;
+  const blend = compact ? clamp01((innerHeight * .57 - photoCenter) / (innerHeight * .14)) : clamp01((progress - .34) / .16);
+  const ready = wideNextPhoto.complete && wideNextPhoto.naturalWidth > 0;
+  wideCourtyard.style.setProperty('--wide-stage-x', `${travel.toFixed(2)}px`);
+  wideCourtyard.style.setProperty('--wide-mix', ready ? (blend * blend * (3 - 2 * blend)).toFixed(3) : '0');
+  const layerRange = (progress - .5) * (compact ? .65 : 1);
+  const photoRange = progress * (compact ? .65 : 1);
+  for (const { element, speed: [x, y] } of wideLayers) {
+    const isPhoto = element.parentElement === widePhoto;
+    const horizontalOffset = (isPhoto ? (compact ? 0 : photoRange) : layerRange) * x;
+    if (isPhoto) {
+      element.style.setProperty('--wide-photo-scale', 1 + 2 * Math.abs(horizontalOffset) / widePhoto.clientWidth);
+    }
+    element.style.setProperty('--wide-layer-x', `${horizontalOffset.toFixed(2)}px`);
+    element.style.setProperty('--wide-layer-y', `${(isPhoto && compact ? 0 : layerRange * y).toFixed(2)}px`);
+  }
 }
 function updateGalleryButtons() {
   const position = galleryTarget ?? galleryWindow.scrollLeft;
@@ -106,7 +158,11 @@ function stepGallery(direction) {
     if (Math.abs(targets[i] - position) < Math.abs(targets[nearest] - position)) nearest = i;
   }
   galleryTarget = targets[nearest + direction] ?? (direction > 0 ? galleryDistance : 0);
-  galleryWindow.scrollTo({ left: galleryTarget, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  if (!reducedMotion.matches && 'scrollBehavior' in document.documentElement.style) {
+    galleryWindow.scrollTo({ left: galleryTarget, behavior: 'smooth' });
+  } else {
+    galleryWindow.scrollLeft = galleryTarget;
+  }
   updateGalleryButtons();
 }
 function paintGalleryCards() {
@@ -136,30 +192,27 @@ function scheduleGalleryCards() {
   if (!galleryFrame && !reducedMotion.matches) galleryFrame = requestAnimationFrame(paintGalleryCards);
 }
 
-function paintDailyLayers(range) {
-  for (const { element, amplitudes: [x, y] } of dailyLayers) {
-    const bounds = element.getBoundingClientRect();
-    if (bounds.bottom < 0 || bounds.top > innerHeight) continue;
-    const center = bounds.top + bounds.height / 2;
-    const travel = (clamp01((innerHeight - center) / innerHeight) * 2 - 1) * range;
-    element.style.setProperty('--daily-x', `${desktopPointer.matches ? (x * travel).toFixed(2) : 0}px`);
-    element.style.setProperty('--daily-y', `${(y * travel).toFixed(2)}px`);
-  }
-}
-
 const frameCount = 150;
+const mobileKeyframes = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 149];
 const frameCache = new Map();
 const pendingFrames = new Set();
-const failedFrames = new Set();
+const failedFrames = new Map();
 let frameVariant = mobileFrames.matches ? 'mobile' : 'desktop';
 let desiredFrame = 0;
 let displayedFrame = -1;
 let previousDesiredFrame = 0;
 
-function frameKey(index) { return `${frameVariant}/${index}`; }
 function drawSequenceFrame() {
   if (!frameContext || reducedMotion.matches || displayedFrame === desiredFrame) return;
-  const bitmap = frameCache.get(frameKey(desiredFrame));
+  let index = desiredFrame;
+  if (!frameCache.has(index)) {
+    index = displayedFrame < 0 ? 0 : displayedFrame;
+    for (const cachedIndex of frameCache.keys()) {
+      if (Math.abs(cachedIndex - desiredFrame) < Math.abs(index - desiredFrame)) index = cachedIndex;
+    }
+  }
+  if (index === displayedFrame) return;
+  const bitmap = frameCache.get(index);
   if (!bitmap) return;
   if (canvas.width !== bitmap.naturalWidth || canvas.height !== bitmap.naturalHeight) {
     canvas.width = bitmap.naturalWidth;
@@ -167,38 +220,59 @@ function drawSequenceFrame() {
   }
   frameContext.drawImage(bitmap, 0, 0);
   canvas.hidden = false;
-  displayedFrame = desiredFrame;
+  displayedFrame = index;
   frameSection.dataset.displayedFrame = displayedFrame;
 }
+function sequenceIsNearby() {
+  const bounds = frameSection.getBoundingClientRect();
+  return bounds.top < innerHeight * (mobileFrames.matches ? 2 : 1) + 250 && bounds.bottom > -200;
+}
+
 function queueSequenceFrames() {
   if (!frameContext || reducedMotion.matches) return;
   const direction = desiredFrame >= previousDesiredFrame ? 1 : -1;
   const candidateFrames = [desiredFrame];
+  if (mobileFrames.matches) {
+    candidateFrames.push(...mobileKeyframes.slice().sort((a, b) => Math.abs(a - desiredFrame) - Math.abs(b - desiredFrame)));
+  }
   for (let gap = 1; gap <= 5; gap++) candidateFrames.push(desiredFrame + direction * gap, desiredFrame - direction * gap);
   for (const index of candidateFrames) {
     if (pendingFrames.size >= 3) break;
     if (index < 0 || index >= frameCount) continue;
-    const key = frameKey(index);
-    if (frameCache.has(key) || pendingFrames.has(key) || failedFrames.has(key)) continue;
     const variant = frameVariant;
+    const key = `${variant}/${index}`;
+    const retries = failedFrames.get(key);
+    if (frameCache.has(index) || pendingFrames.has(key) || retries?.count >= 2 || retries?.until > Date.now()) continue;
     const image = new Image();
     pendingFrames.add(key);
+    const loaded = new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+    });
     image.src = `assets/nearhome/${variant}/${String(index).padStart(3, '0')}.webp`;
-    image.decode().then(() => {
+    loaded.then(() => {
       if (variant !== frameVariant || reducedMotion.matches) return;
-      frameCache.set(key, image);
-      while (frameCache.size > 22) frameCache.delete(frameCache.keys().next().value);
+      frameCache.set(index, image);
+      if (frameCache.size > 22) {
+        const oldest = [...frameCache.keys()].find(cachedIndex => variant !== 'mobile' || !mobileKeyframes.includes(cachedIndex));
+        frameCache.delete(oldest);
+      }
       drawSequenceFrame();
-    }).catch(() => failedFrames.add(key)).finally(() => {
+    }).catch(() => {
+      const count = (retries?.count ?? 0) + 1;
+      failedFrames.set(key, { count, until: Date.now() + 400 });
+      if (count === 1) setTimeout(() => {
+        if (sequenceIsNearby()) queueSequenceFrames();
+      }, 450);
+    }).finally(() => {
       pendingFrames.delete(key);
-      const bounds = frameSection.getBoundingClientRect();
-      if (bounds.top < innerHeight + 250 && bounds.bottom > -200) queueSequenceFrames();
+      if (sequenceIsNearby()) queueSequenceFrames();
     });
   }
 }
 function paintSequence() {
+  if (!sequenceIsNearby()) return;
   const bounds = frameSection.getBoundingClientRect();
-  if (bounds.top > innerHeight + 250 || bounds.bottom < -200) return;
   const amount = progressOf(bounds, innerHeight * 0.78, Math.min(0, innerHeight * 0.25 - bounds.height));
   const next = Math.round(amount * (frameCount - 1));
   if (next !== desiredFrame) {
@@ -221,22 +295,20 @@ let parallaxFrame = 0;
 function paintParallax() {
   parallaxFrame = 0;
   if (reducedMotion.matches) return;
-  const range = desktopPointer.matches ? 1 : 0.5;
+  const range = compactLayout.matches ? .78 : 1;
   paintHero(range);
   paintStories(range);
   paintGallery();
-  paintDailyLayers(range);
+  paintWideCourtyard();
   paintSequence();
   for (const section of parallaxElements) {
     const courtyard = section.dataset.parallax === 'courtyard';
-    const daily = section.dataset.parallax === 'daily';
-    if (!courtyard && !daily && !desktopPointer.matches) continue;
     const bounds = section.getBoundingClientRect();
     if (bounds.bottom <= 0 || bounds.top >= innerHeight) continue;
     const progress = progressOf(bounds, innerHeight, -bounds.height);
     let amplitude = Math.min(26, bounds.height * 0.042);
     if (courtyard) amplitude = Math.min(58, bounds.height * 0.095) * range;
-    if (daily) amplitude = Math.min(56, bounds.height * 0.075) * range;
+    else amplitude *= range;
     section.style.setProperty('--parallax', `${((progress * 2 - 1) * amplitude).toFixed(2)}px`);
   }
 }
@@ -306,16 +378,17 @@ function resetMotionSettings() {
     for (const name of ['title-y', 'building-y', 'sun-y', 'bg', 'ink', 'accent']) hero.style.removeProperty(`--hero-${name}`);
     stories.forEach(story => ['--story-image-x', '--story-text-x', '--story-r'].forEach(name => story.style.removeProperty(name)));
     resetSequence();
+    for (const name of ['--wide-stage-x', '--wide-mix']) {
+      wideCourtyard.style.removeProperty(name);
+    }
+    for (const { element } of wideLayers) {
+      element.style.removeProperty('--wide-layer-x');
+      element.style.removeProperty('--wide-layer-y');
+    }
     parallaxElements.forEach(element => element.style.removeProperty('--parallax'));
-    dailyLayers.forEach(({ element }) => {
-      element.style.removeProperty('--daily-x');
-      element.style.removeProperty('--daily-y');
-    });
-  } else if (!desktopPointer.matches) {
-    parallaxElements.filter(element => !element.dataset.parallax)
-      .forEach(element => element.style.removeProperty('--parallax'));
   }
   measureGallery();
+  if (!reducedMotion.matches) measureWideCourtyard();
   scheduleParallax();
 }
 if (!reducedMotion.matches && observer) {
@@ -326,13 +399,23 @@ if (!reducedMotion.matches && observer) {
   }
 }
 resetMotionSettings();
-mobileFrames.addEventListener('change', () => {
+wideNextPhoto.addEventListener('load', scheduleParallax);
+if ('ResizeObserver' in window) {
+  const wideResizeObserver = new ResizeObserver(() => {
+    if (reducedMotion.matches) return;
+    measureWideCourtyard();
+    scheduleParallax();
+  });
+  wideResizeObserver.observe(wideWindow);
+  wideResizeObserver.observe(wideStage);
+  const galleryResize = new ResizeObserver(measureGallery);
+  galleryResize.observe(galleryWindow);
+  galleryResize.observe(galleryTrack);
+}
+watchMedia(mobileFrames, () => {
   resetSequence();
   scheduleParallax();
 });
-const galleryResize = new ResizeObserver(measureGallery);
-galleryResize.observe(galleryWindow);
-galleryResize.observe(galleryTrack);
 galleryWindow.addEventListener('scroll', () => {
   if (galleryTarget !== null && Math.abs(galleryWindow.scrollLeft - galleryTarget) < 1) galleryTarget = null;
   updateGalleryButtons();
@@ -350,7 +433,7 @@ function syncWheel() {
 }
 syncWheel();
 for (const media of [reducedMotion, desktopPointer]) {
-  media.addEventListener('change', () => {
+  watchMedia(media, () => {
     resetMotionSettings();
     syncWheel();
   });
