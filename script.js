@@ -118,7 +118,7 @@ function paintWideCourtyard() {
   const bounds = wideCourtyard.getBoundingClientRect();
   if (bounds.bottom <= 0 || bounds.top >= innerHeight) return;
   const compact = compactLayout.matches;
-  const start = innerHeight * .15;
+  const start = innerHeight * .25;
   const verticalTravel = courtyardScrollHeightMultiplier * innerHeight;
   const progress = compact
     ? progressOf(wideCopy.getBoundingClientRect(), innerHeight * .9, innerHeight * .35)
